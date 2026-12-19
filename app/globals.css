@@ -2,16 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* This website is light-only: every page paints its own cream / blue / green
+   background. The starter also had a "dark mode" block here that turned the
+   default text colour near-white whenever the laptop was set to dark mode,
+   which made writing on our white cards almost invisible. It is removed on
+   purpose - do not add it back unless the whole site gets a dark theme. */
 :root {
   --background: #ffffff;
   --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {

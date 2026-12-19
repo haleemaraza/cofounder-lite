@@ -9,6 +9,8 @@ const nextConfig = {
       },
     ];
   },
+  // Added by the Next.js security upgrade (16.4.3 -> 16.5.3).
+  experimental: { agentUpgrade: "security" },
   cacheComponents: true,
   partialPrefetching: true,
 };

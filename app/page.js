@@ -149,20 +149,20 @@ export default function Home() {
       </section>
 
       {/* ---------- 4. FOOTER ---------- */}
-      {/* The green-field picture (public/foot.jpg) is shown full width, so it is never cut.
-          Big screens (lg): the text sits ON TOP of the picture, low down on the green part,
-          never on the white sky, with a dark fade behind it so the white letters stay readable.
-          Small screens: the picture is on top and the text goes in a plain green box under it. */}
+      {/* Big screens (lg and up): the green-field picture is shown full width and the text
+          sits ON TOP of it, low down on the green, with a dark fade so white letters read.
+          Phones and tablets: the picture is HIDDEN completely (it is a very wide, short photo,
+          so on a narrow screen it was just a thin strip) and the footer is plain green. */}
       <footer className="relative bg-[#0a6511] text-white">
-        <div className="relative">
+        <div className="relative hidden lg:block">
           {/* next/image shrinks the big 5127px photo down for each screen size, so the page stays fast.
               width and height must be the REAL size of the file, or the picture comes out squashed. */}
           <Image src="/foot.jpg" alt="" width={5127} height={1776} className="block h-auto w-full" />
 
-          {/* A dark fade over the picture, only on big screens.
-              It is see-through at the top (so the sky and hills stay bright) and gets darker
-              lower down, which is exactly where the white text sits. */}
-          <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-b from-transparent via-black/20 to-black/55 lg:block" />
+          {/* A dark fade over the picture. It is see-through at the top (so the sky and
+              hills stay bright) and gets darker lower down, which is exactly where the
+              white text sits. */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-black/20 to-black/55" />
         </div>
 
         {/* brand + button on the left, link columns on the right */}

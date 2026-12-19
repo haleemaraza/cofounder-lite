@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabase, supabaseReady, explainAuthError } from "@/lib/supabase";
 
 export default function Login() {
   const router = useRouter();
@@ -15,18 +15,45 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
 
+  // Both buttons use this first: if a box is empty, say so and stop.
+  // Without it Supabase gets an empty email and replies
+  // "Anonymous sign-ins are disabled", which means nothing to a user.
+  function missingDetails() {
+    if (!email.trim() || !password) {
+      setMessage("Please type your email and your password first.");
+      return true;
+    }
+    if (password.length < 6) {
+      setMessage("Your password must be at least 6 letters.");
+      return true;
+    }
+    return false;
+  }
+
   // Make a NEW account.
   async function signUp() {
-    const { error } = await supabase.auth.signUp({ email, password });
-    if (error) setMessage(error.message);
-    else router.push("/onboarding");
+    setMessage("");
+    if (missingDetails()) return;
+    try {
+      const { error } = await supabase.auth.signUp({ email, password });
+      if (error) setMessage(explainAuthError(error));
+      else router.push("/onboarding");
+    } catch (e) {
+      setMessage(explainAuthError(e));
+    }
   }
 
   // Log in to an account that already exists.
   async function signIn() {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) setMessage(error.message);
-    else router.push("/onboarding");
+    setMessage("");
+    if (missingDetails()) return;
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) setMessage(explainAuthError(error));
+      else router.push("/onboarding");
+    } catch (e) {
+      setMessage(explainAuthError(e));
+    }
   }
 
   return (
@@ -35,13 +62,24 @@ export default function Login() {
         <h1 className="text-center text-2xl font-bold text-[#1d2a4a]">Welcome to Co-founder Lite</h1>
         <p className="mt-2 text-center text-[#4b5675]">Sign in to start your project.</p>
 
+        {/* Shown only while the Supabase keys are missing, so the reason is never a mystery. */}
+        {!supabaseReady && (
+          <div className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="font-semibold">Not connected to Supabase yet</p>
+            <p className="mt-1">
+              Open <code>.env.local</code> and paste your real project URL and anon key
+              (Supabase → Project Settings → API). Then stop and restart <code>npm run dev</code>.
+            </p>
+          </div>
+        )}
+
         {/* the email box */}
         <input
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className="mt-6 w-full rounded-lg border border-gray-300 px-4 py-3"
+          className="mt-6 w-full rounded-lg border border-gray-300 px-4 py-3 text-[#1d2a4a] placeholder-gray-400"
         />
 
         {/* the password box */}
@@ -50,7 +88,7 @@ export default function Login() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Password (6 letters or more)"
-          className="mt-3 w-full rounded-lg border border-gray-300 px-4 py-3"
+          className="mt-3 w-full rounded-lg border border-gray-300 px-4 py-3 text-[#1d2a4a] placeholder-gray-400"
         />
 
         {/* the two buttons */}
@@ -62,13 +100,18 @@ export default function Login() {
         </button>
         <button
           onClick={signUp}
-          className="mt-3 w-full rounded-lg border border-gray-300 px-4 py-3 font-medium hover:bg-gray-50"
+          className="mt-3 w-full rounded-lg border border-gray-300 px-4 py-3 font-medium text-[#1d2a4a] hover:bg-gray-50"
         >
           First time? Sign up
         </button>
 
         {/* if something went wrong, show it here */}
         {message && <p className="mt-4 text-center text-sm text-red-600">{message}</p>}
+
+        <p className="mt-5 text-center text-xs text-[#4b5675]">
+          First visit? Type an email and a password, then press <b>Sign up</b>.
+          After that, use <b>Sign in</b> with the same two.
+        </p>
       </div>
     </main>
   );

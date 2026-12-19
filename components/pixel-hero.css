@@ -80,7 +80,8 @@
   z-index: 2;
   max-width: 46rem;
   margin-inline: auto;
-  padding-top: clamp(4.5rem, 11vh, 8rem);
+  /* space above the headline. Raise these 3 numbers to push the words further down. */
+  padding-top: clamp(7rem, 17vh, 12rem);
   padding-left: max(20px, env(safe-area-inset-left, 0px));
   padding-right: max(20px, env(safe-area-inset-right, 0px));
   text-align: center;
@@ -90,7 +91,7 @@
 .ph-content::before {
   content: "";
   position: absolute;
-  inset: 2rem -4rem -3rem;
+  inset: 5rem -4rem -3rem;
   z-index: -1;
   background: radial-gradient(closest-side, rgba(20, 40, 80, .38), rgba(20, 40, 80, 0));
   pointer-events: none;
@@ -149,7 +150,7 @@
 /* phones: keep the tree + laptop in view */
 @media (max-width: 700px) {
   .ph-hero { --focus: 70%; }
-  .ph-content { padding-top: 4.5rem; }
+  .ph-content { padding-top: 6rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

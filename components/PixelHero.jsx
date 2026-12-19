@@ -1,7 +1,7 @@
 "use client";
-// PixelHero — animated pixel-art hero (still clouds; birds, petals, windmill, laptop code)
-// Layers live in /public/hero: clouds.png, scene.png (stored at 3x for sharp scaling)
-// All positions are in ORIGINAL IMAGE PIXELS (765 x 448) via the u() helper.
+// PixelHero — pixel-art hero: still background picture + moving birds, windmill, falling petals, laptop code.
+// Background: /public/hero/background.jpg (1522 x 704, windmill blades removed so the SVG ones can spin).
+// All positions are in BACKGROUND IMAGE PIXELS (1522 x 704) via the u() helper.
 
 import { useEffect, useRef, useState } from "react";
 // @next-fonts-start
@@ -14,6 +14,7 @@ const FONT_CLASSES = `${pixel.variable} ${body.variable}`;
 
 const ASSET = "/hero";
 const u = (n) => `calc(var(--u) * ${n})`;
+const K = 1.5; // size of one code "character" on the laptop screen, in image pixels
 
 /* ---------- laptop screen code (colored token bars, like the original art) ---------- */
 const C = { kw: "#c792ea", fn: "#82aaff", str: "#c3e88d", num: "#f78c6c", txt: "#a6accd", tag: "#ffcb6b" };
@@ -57,26 +58,26 @@ function LaptopCode({ animate }) {
     const bars = [];
     tokens.forEach(([color, w], k) => {
       const visible = Math.max(0, Math.min(w, typed - x));
-      if (visible > 0) bars.push(<span key={k} className="ph-bar" style={{ left: u(x), width: u(visible), background: color }} />);
+      if (visible > 0) bars.push(<span key={k} className="ph-bar" style={{ left: u(x * K), width: u(visible * K), background: color }} />);
       x += w + 1;
     });
     const isCur = animate && i === state.line;
     rows.push(
-      <div key={i} className="ph-row" style={{ top: u((i - first) * 3 + 2) }}>
+      <div key={i} className="ph-row" style={{ top: u(((i - first) * 3 + 2) * K) }}>
         {bars}
-        {isCur && <span className="ph-cursor" style={{ left: u(Math.min(state.col, 29) + 1) }} />}
+        {isCur && <span className="ph-cursor" style={{ left: u((Math.min(state.col, 29) + 1) * K) }} />}
       </div>
     );
   }
   return (
-    <div className="ph-screen" style={{ left: u(518), top: u(332), width: u(33), height: u(21) }} aria-hidden="true">
+    <div className="ph-screen" style={{ left: u(976), top: u(522), width: u(51), height: u(34) }} aria-hidden="true">
       {rows}
     </div>
   );
 }
 
 /* ---------- birds ---------- */
-function Bird({ x, y, delay, scale = 1 }) {
+function Bird({ x, y, delay, scale = 2 }) {
   return (
     <div className="ph-bird" style={{ left: u(x), top: u(y), width: u(7 * scale), height: u(4 * scale), animationDelay: `${delay}s` }}>
       <svg viewBox="0 0 7 4" shapeRendering="crispEdges" width="100%" height="100%">
@@ -96,46 +97,35 @@ function Bird({ x, y, delay, scale = 1 }) {
   );
 }
 const FLOCK = [
-  { x: 0, y: 10, d: 0 }, { x: 12, y: 4, d: 0.15 }, { x: 25, y: 13, d: 0.3 },
-  { x: 36, y: 0, d: 0.1 }, { x: 47, y: 9, d: 0.25 }, { x: 58, y: 3, d: 0.05 },
+  { x: 0, y: 20, d: 0 }, { x: 24, y: 8, d: 0.15 }, { x: 50, y: 26, d: 0.3 },
+  { x: 72, y: 0, d: 0.1 }, { x: 94, y: 18, d: 0.25 }, { x: 116, y: 6, d: 0.05 },
 ];
-
-/* ---------- small pixel clouds ---------- */
-const WISP = "M2 0h6v1h3v1h2v2H0V2h1V1h1z";
-function Wisp({ left, top, w, opacity = 1 }) {
-  return (
-    <div className="ph-wisp" style={{ left: u(left), top: u(top), width: u(w), height: u((w * 4) / 13), opacity }}>
-      <svg viewBox="0 0 13 4" shapeRendering="crispEdges" width="100%" height="100%">
-        <path d={WISP} fill="#ffffff" />
-        <path d="M0 3h13v1H0z" fill="#80c8f0" />
-      </svg>
-    </div>
-  );
-}
 
 /* ---------- falling petals ---------- */
+// [x, y, delay, colour] — start points inside the lower half of the tree's canopy
 const PETALS = [
-  [488, 190, 0, "#f2a7a0"], [530, 160, 2.6, "#f5e56b"], [575, 205, 5.1, "#f2a7a0"], [612, 150, 1.4, "#f5e56b"],
-  [648, 200, 3.8, "#f2a7a0"], [690, 215, 6.4, "#f5e56b"], [505, 235, 7.7, "#f5e56b"], [560, 130, 4.4, "#f2a7a0"],
-  [630, 240, 8.9, "#f5e56b"], [670, 170, 9.8, "#f2a7a0"],
+  [920, 400, 0, "#f2a7a0"], [990, 340, 2.6, "#f5e56b"], [1060, 420, 5.1, "#f2a7a0"], [1120, 330, 1.4, "#f5e56b"],
+  [1180, 400, 3.8, "#f2a7a0"], [1240, 360, 6.4, "#f5e56b"], [950, 450, 7.7, "#f5e56b"], [1030, 300, 4.4, "#f2a7a0"],
+  [1150, 440, 8.9, "#f5e56b"], [1210, 300, 9.8, "#f2a7a0"], [1090, 380, 3.1, "#f5e56b"], [1000, 430, 6.9, "#f2a7a0"],
 ];
+const GROUND_Y = 596;
 
 /* ---------- windmill ---------- */
 function Windmill({ animate }) {
   return (
-    <svg className="ph-windmill" viewBox="-26 -26 52 54" shapeRendering="crispEdges"
-      style={{ left: u(747 - 26), top: u(305 - 26), width: u(52), height: u(54) }} aria-hidden="true">
-      <rect x="-1" y="0" width="3" height="28" fill="#5b4a55" />
+    // hub sits at (1335, 481) in the picture; the tower is part of the picture
+    <svg className="ph-windmill" viewBox="-26 -26 52 52" shapeRendering="crispEdges"
+      style={{ left: u(1335 - 26 * 1.6), top: u(481 - 26 * 1.6), width: u(52 * 1.6), height: u(52 * 1.6) }} aria-hidden="true">
       <g>
         {animate && <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="7s" repeatCount="indefinite" />}
         {[0, 120, 240].map((r) => (
           <g key={r} transform={`rotate(${r})`}>
-            <rect x="-1" y="-22" width="2" height="21" fill="#e4e8ee" />
-            <rect x="1" y="-17" width="1" height="12" fill="#c3c9d4" />
+            <rect x="-1.2" y="-22" width="2.4" height="21" fill="#e6ebf2" />
+            <rect x="0.4" y="-17" width="0.8" height="12" fill="#c3c9d4" />
           </g>
         ))}
       </g>
-      <rect x="-2" y="-2" width="4" height="4" fill="#4a3e4a" />
+      <rect x="-2.5" y="-2.5" width="5" height="5" fill="#4a3e4a" />
     </svg>
   );
 }
@@ -164,33 +154,22 @@ export default function PixelHero({
   return (
     <section ref={ref} className={`ph-hero ${typeof FONT_CLASSES !== "undefined" ? FONT_CLASSES : ""}`}>
       <div className="ph-stage" aria-hidden="true">
-        {/* far sky: little still clouds */}
-        <div className="ph-par">
-          <Wisp left={560} top={34} w={30} />
-          <Wisp left={690} top={64} w={18} opacity={0.85} />
-          <Wisp left={140} top={30} w={16} opacity={0.7} />
-        </div>
-
-        {/* big cumulus cut from the original art (still) */}
-        <img className="ph-clouds" src={`${ASSET}/clouds.png`} alt=""
-          style={{ left: 0, top: u(54), width: u(547), height: u(322) }} />
+        {/* the picture: sky, clouds, tree, bench, laptop, windmill tower */}
+        <img className="ph-scene" src={`${ASSET}/background.jpg`} alt="" />
 
         {/* birds */}
-        <div className="ph-flock" style={{ top: u(108), width: u(70), height: u(24) }}>
+        <div className="ph-flock" style={{ top: u(200), width: u(140), height: u(48) }}>
           {FLOCK.map((b, i) => <Bird key={i} x={b.x} y={b.y} delay={b.d} />)}
         </div>
-
-        {/* ground, trunk, bench, laptop */}
-        <img className="ph-scene" src={`${ASSET}/scene.png`} alt="" />
 
         <Windmill animate={animate} />
 
         {PETALS.map(([x, y, d, c], i) => (
           <span key={i} className="ph-petal"
-            style={{ left: u(x), top: u(y), width: u(2), height: u(2), background: c, animationDelay: `${d}s`, "--fall": u(385 - y) }} />
+            style={{ left: u(x), top: u(y), width: u(4), height: u(4), background: c, animationDelay: `${d}s`, "--fall": u(GROUND_Y - y) }} />
         ))}
 
-        <div className="ph-glow" style={{ left: u(510), top: u(322), width: u(50), height: u(40) }} />
+        <div className="ph-glow" style={{ left: u(951), top: u(498), width: u(100), height: u(80) }} />
         <LaptopCode animate={animate} />
       </div>
 

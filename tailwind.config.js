@@ -14,6 +14,8 @@ const config = {
       fontFamily: {
         sans: ["var(--font-geist-sans)", "Arial", "Helvetica", "sans-serif"],
         mono: ["var(--font-geist-mono)", "monospace"],
+        // the blocky pixel font -> use it with the class "font-pixel"
+        pixel: ["var(--font-pixel)", "monospace"],
       },
     },
   },

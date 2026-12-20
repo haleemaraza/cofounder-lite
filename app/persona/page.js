@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useUser, getProjectId } from "@/lib/useUser";
+import TopBar from "@/components/TopBar";
 
 const PERSONAS = [
   { id: "visionary", name: "The Visionary", text: "Bold and big-picture. Pushes you to think bigger." },
@@ -24,8 +25,9 @@ export default function Persona() {
 
   if (!user) return null;
   return (
-    <main className="min-h-screen bg-[#f5f5f3] p-5">
-      <div className="mx-auto max-w-4xl py-12">
+    <main className="min-h-screen bg-[#f5f5f3]">
+      <TopBar step="Choose your co-founder" />
+      <div className="mx-auto max-w-4xl px-5 py-12">
         <h1 className="text-3xl font-bold text-[#1d2a4a]">Choose your co-founder</h1>
         <p className="mt-2 text-[#4b5675]">Atlas will work in this style. Scout and Forge join the team either way.</p>
         <div className="mt-8 grid gap-5 md:grid-cols-3">

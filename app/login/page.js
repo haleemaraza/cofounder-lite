@@ -35,9 +35,19 @@ export default function Login() {
     setMessage("");
     if (missingDetails()) return;
     try {
-      const { error } = await supabase.auth.signUp({ email, password });
-      if (error) setMessage(explainAuthError(error));
-      else router.push("/onboarding");
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        setMessage(explainAuthError(error));
+      } else if (!data.session) {
+        // The account was made, but Supabase is set to email a confirmation link first,
+        // so we are NOT logged in yet. Without this check the app would send us to
+        // /onboarding, find no login, and bounce straight back here with no explanation.
+        setMessage(
+          "Account created. Supabase has emailed you a confirmation link - click it, then come back and press Sign in."
+        );
+      } else {
+        router.push("/onboarding");
+      }
     } catch (e) {
       setMessage(explainAuthError(e));
     }

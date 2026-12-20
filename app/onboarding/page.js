@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useUser, setProjectId } from "@/lib/useUser";
+import TopBar from "@/components/TopBar";
 
 const QUESTIONS = [
   { key: "idea", label: "What's your startup idea?", hint: "One sentence is enough.", type: "text" },
@@ -33,7 +34,9 @@ export default function Onboarding() {
 
   if (!user) return null;
   return (
-    <main className="grid min-h-screen place-items-center bg-[#f5f5f3] p-5">
+    <main className="flex min-h-screen flex-col bg-[#f5f5f3]">
+      <TopBar step={`Question ${step + 1} of ${QUESTIONS.length}`} />
+      <div className="grid flex-1 place-items-center p-5">
       <div className="w-full max-w-lg">
         <p className="text-sm text-[#4b5675]">Hi {user.user_metadata?.full_name?.split(" ")[0] || "there"} · Question {step + 1} of {QUESTIONS.length}</p>
         <div className="mt-2 h-2 rounded bg-gray-200"><div className="h-2 rounded bg-[#4497de]" style={{ width: `${((step + 1) / QUESTIONS.length) * 100}%` }} /></div>
@@ -59,6 +62,7 @@ export default function Onboarding() {
             {step === QUESTIONS.length - 1 ? (saving ? "Saving…" : "Continue") : "Next"}
           </button>
         </div>
+      </div>
       </div>
     </main>
   );

@@ -197,7 +197,7 @@ export default function Home() {
                 <p className="mb-3 font-semibold">Built with</p>
                 <p className="whitespace-nowrap py-1 text-white/85">Next.js</p>
                 <p className="whitespace-nowrap py-1 text-white/85">Supabase</p>
-                <p className="whitespace-nowrap py-1 text-white/85">Claude AI</p>
+                <p className="whitespace-nowrap py-1 text-white/85">Gemini AI</p>
               </div>
             </div>
           </div>
